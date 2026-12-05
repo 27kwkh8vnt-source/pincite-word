@@ -34,8 +34,8 @@
   h1 { font: 600 24px/1 var(--serif); margin: 0; }
   .mast p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
 
-  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--rule); margin: 0 -14px 16px; padding: 0 14px; }
-  .tabs button { border: 0; background: none; padding: 8px 0 9px; font-weight: 600; font-size: 13px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; border-bottom: 1px solid var(--rule); margin: 0 -14px 16px; padding: 0 14px; }
+  .tabs button { border: 0; background: none; padding: 8px 2px 9px; font-weight: 600; font-size: 12.5px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .tabs button[aria-selected="true"] { color: var(--binding); border-bottom-color: var(--binding); }
 
   .field { margin-bottom: 12px; }
@@ -107,6 +107,18 @@
   .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin-top: 10px; }
   .settings-grid label { font-size: 11.5px; color: var(--muted); display: grid; gap: 3px; }
   .settings-grid .full { grid-column: 1 / -1; }
+  textarea.box { width: 100%; border: 1px solid var(--rule); background: var(--paper); border-radius: 6px; padding: 6px 8px; resize: vertical; font-size: 12.5px; margin-top: 6px; }
+  .steps { margin: 0 0 10px; padding-left: 18px; font-size: 12.5px; }
+  .steps li { margin-bottom: 3px; }
+  .filebtn { display: inline-block; border: 1px solid var(--rule); border-radius: 6px; padding: 6px 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; background: var(--paper); }
+  .filebtn input { display: none; }
+  .cmp { font: 13px/1.45 var(--serif); margin: 3px 0; }
+  .cmp span { display: inline-block; min-width: 52px; font: 600 10.5px/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .cmp ins, ins.k { background: var(--ok-soft); color: var(--ok); text-decoration: none; border-radius: 2px; }
+  .cmp del, del.k { background: var(--flag-soft); color: var(--flag); text-decoration: line-through; border-radius: 2px; }
+  .ftitle { font-size: 12.5px; font-weight: 600; }
+  .edit.info .ftitle { color: var(--muted); font-weight: 500; }
+  .applybar.run-row .primary, .applybar.run-row .secondary { flex: 1; }
   #draftNotes { width: 100%; border: 1px solid var(--rule); background: var(--paper); border-radius: 6px; padding: 6px 8px; resize: vertical; font-size: 12.5px; }
   .score small { display: block; color: var(--muted); font-size: 12px; font-family: var(--sans); }
   .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
@@ -189,6 +201,7 @@
     <button role="tab" id="tab-proof" aria-controls="panel-proof" aria-selected="false">Proofread</button>
     <button role="tab" id="tab-format" aria-controls="panel-format" aria-selected="false">Format</button>
     <button role="tab" id="tab-review" aria-controls="panel-review" aria-selected="false">Review</button>
+    <button role="tab" id="tab-casebook" aria-controls="panel-casebook" aria-selected="false">Casebook</button>
   </div>
 
   <!-- ================= CITE CHECK ================= -->
@@ -249,7 +262,16 @@
 
   <!-- ================= PROOFREAD ================= -->
   <section role="tabpanel" id="panel-proof" aria-labelledby="tab-proof" hidden>
-    <p class="note" style="margin-top:0">Finds spelling, grammar, and punctuation mistakes. Quotations, citations, and your word choices are left alone; nothing changes until you pick which fixes to apply.</p>
+    <p class="note" style="margin-top:0">Finds spelling, grammar, and punctuation mistakes. Quotations, citations, and word choices are left alone; nothing changes until you pick which fixes to apply.</p>
+    <div class="field" style="margin-top:12px">
+      <p class="field-label" id="proofKindLabel">This document is</p>
+      <div class="switch quiet" role="radiogroup" aria-labelledby="proofKindLabel" id="proofKindSwitch" data-value="a">
+        <span class="thumb" aria-hidden="true"></span>
+        <button role="radio" aria-checked="true" data-v="note">My Note</button>
+        <button role="radio" aria-checked="false" data-v="casebook">A casebook</button>
+      </div>
+      <p class="note" id="proofKindNote"></p>
+    </div>
     <div class="field" style="margin-top:12px">
       <p class="field-label" id="proofScopeLabel">Check</p>
       <div class="switch quiet" role="radiogroup" aria-labelledby="proofScopeLabel" id="proofScopeSwitch" data-value="a">
@@ -273,6 +295,64 @@
       <div class="selectall"><button class="linkbtn" id="proofAll">Select all</button><button class="linkbtn" id="proofNone">None</button></div>
       <div id="proofEdits"></div>
       <div class="applybar"><button class="primary" id="proofApply">Apply selected fixes</button></div>
+    </div>
+  </section>
+
+  <!-- ================= CASEBOOK ================= -->
+  <section role="tabpanel" id="panel-casebook" aria-labelledby="tab-casebook" hidden>
+    <p class="note" style="margin-top:0">For proofreading a casebook manuscript: compare case excerpts against the original opinions, and check the book&#x2019;s editing conventions. Findings can be applied as tracked changes or added as Word comments for the author.</p>
+
+    <h2 style="margin-top:14px">Check an excerpt against the opinion</h2>
+    <ol class="steps">
+      <li>Select the excerpt in the document (a whole case, or part of one).</li>
+      <li>Add the original opinion: a PDF or Word file from Westlaw or Lexis, or paste its text.</li>
+    </ol>
+    <div class="field">
+      <label class="filebtn secondary"><input type="file" id="excFile" accept=".pdf,.docx,.txt,.htm,.html,.rtf">Choose opinion file&#x2026;</label>
+      <p class="note"><span id="excSourceInfo">No opinion added yet.</span> <button class="linkbtn" id="excClear" hidden>Clear</button></p>
+      <textarea id="excPaste" class="box" rows="3" placeholder="&#x2026;or paste the opinion&#x2019;s text here"></textarea>
+    </div>
+    <label class="check"><input type="checkbox" id="excCaps"><span>Also report capitalization differences</span></label>
+    <label class="check"><input type="checkbox" id="excTrack"><span>Apply fixes as tracked changes</span></label>
+    <div class="run-row"><button class="primary" id="excBtn">Compare excerpt</button></div>
+    <p class="note">Compares wording word for word, skipping text inside omission markers and editorial notes like &#x201C;(citations omitted)&#x201D;. Punctuation, italics and footnotes inside the excerpt aren&#x2019;t compared. Runs on your Mac; nothing is sent to Claude.</p>
+    <p class="status" id="status-exc" role="status" aria-live="polite"></p>
+    <div id="excResults" hidden>
+      <h2>Differences <span id="excCount"></span></h2>
+      <p class="hint">Click an item to jump to it. <ins class="k">Green</ins> is in the book but not the opinion; <del class="k">red</del> is in the opinion but not the book.</p>
+      <div class="selectall"><button class="linkbtn" id="excAll">Select all</button><button class="linkbtn" id="excNone">None</button></div>
+      <div id="excList"></div>
+      <div class="applybar run-row"><button class="primary" id="excComment">Add as comments</button><button class="secondary" id="excApply">Apply fixes</button></div>
+    </div>
+
+    <h2 style="margin-top:26px">Check casebook conventions</h2>
+    <div class="field">
+      <p class="field-label" id="cbScopeLabel">Check</p>
+      <div class="switch quiet" role="radiogroup" aria-labelledby="cbScopeLabel" id="cbScopeSwitch" data-value="a">
+        <span class="thumb" aria-hidden="true"></span>
+        <button role="radio" aria-checked="true" data-v="document">Whole document</button>
+        <button role="radio" aria-checked="false" data-v="selection">Selection</button>
+      </div>
+    </div>
+    <div class="field">
+      <p class="field-label"><label for="cbStyle">The book&#x2019;s house style (optional)</label></p>
+      <textarea id="cbStyle" class="box" rows="3" placeholder="e.g., Omissions: * * * between paragraphs, . . . within them. Court footnotes keep their numbers; editor&#x2019;s notes end with &#x2014;Eds."></textarea>
+      <p class="note">Otherwise Pincite uses the form the manuscript uses most.</p>
+    </div>
+    <label class="check"><input type="checkbox" id="cbNotes" checked><span>Include footnotes</span></label>
+    <label class="check"><input type="checkbox" id="cbTrack"><span>Apply fixes as tracked changes</span></label>
+    <div class="run-row">
+      <button class="primary" id="cbBtn">Check conventions</button>
+      <button class="secondary" id="cbStop" hidden>Stop</button>
+    </div>
+    <div class="progress" id="cbProgress" hidden><div id="cbBar"></div></div>
+    <p class="status" id="status-cb" role="status" aria-live="polite"></p>
+    <div id="cbResults" hidden>
+      <h2>Findings <span id="cbCount"></span></h2>
+      <p class="hint" id="cbStyleSummary"></p>
+      <div class="selectall"><button class="linkbtn" id="cbAll">Select all</button><button class="linkbtn" id="cbNone">None</button></div>
+      <div id="cbList"></div>
+      <div class="applybar run-row"><button class="primary" id="cbComment">Add as comments</button><button class="secondary" id="cbApply">Apply fixes</button></div>
     </div>
   </section>
 
@@ -398,7 +478,7 @@ function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').repla
 /* ======================================================================
    Tabs, key, startup
    ====================================================================== */
-var tabs = ['cite', 'proof', 'format', 'review'];
+var tabs = ['cite', 'proof', 'format', 'review', 'casebook'];
 function showTab(name) {
   tabs.forEach(function (t) {
     $('tab-' + t).setAttribute('aria-selected', String(t === name));
@@ -425,7 +505,7 @@ function alertKey(msg) { $('keyBox').hidden = false; $('keyBox').querySelector('
 $('changeKey').addEventListener('click', function () { $('keyBox').hidden = false; $('keyInput').focus(); });
 
 function setAllBusy(on) {
-  ['checkBtn', 'applyBtn', 'fixBtn', 'reqBtn', 'reviewBtn', 'addIdBtn', 'proofBtn', 'proofApply', 'planBtn', 'planApply', 'planComment', 'needBtn'].forEach(function (id) { $(id).disabled = on; });
+  ['checkBtn', 'applyBtn', 'fixBtn', 'reqBtn', 'reviewBtn', 'addIdBtn', 'proofBtn', 'proofApply', 'planBtn', 'planApply', 'planComment', 'needBtn', 'excBtn', 'excApply', 'excComment', 'cbBtn', 'cbApply', 'cbComment'].forEach(function (id) { $(id).disabled = on; });
   document.querySelectorAll('.switch button').forEach(function (b) { b.disabled = on; });
 }
 
@@ -1716,7 +1796,11 @@ async function locatePassages(ctx, quotes) {
 /* ======================================================================
    PROOFREAD
    ====================================================================== */
-var proofScope = 'document', proofCurrent = null, proofStopping = false;
+var proofScope = 'document', proofCurrent = null, proofStopping = false, proofKind = 'note';
+wireSwitch('proofKindSwitch', function (v) {
+  proofKind = v; store('proofKind', v);
+  $('proofKindNote').textContent = v === 'casebook' ? 'Fixes the editor\u2019s own text only. Possible typos inside case excerpts are flagged, not changed; check those with Compare excerpt on the Casebook tab.' : '';
+})(store('proofKind') || 'note');
 wireSwitch('proofScopeSwitch', function (v) { proofScope = v; })('document');
 $('proofTrack').checked = store('proofTrack') === '1';
 $('proofTrack').addEventListener('change', function () { store('proofTrack', $('proofTrack').checked ? '1' : '0'); });
@@ -1741,15 +1825,18 @@ var PROOF_TOOL = {
 };
 
 function buildProofPrompt(targets) {
+  var cb = proofKind === 'casebook';
   return [
-    'You are a careful copy editor proofreading a law student\'s law review Note. Fix ONLY clear mechanical errors in the TEXT TO CHECK:',
+    cb ? 'You are a careful copy editor proofreading a law professor\'s casebook manuscript: the editor\'s own text (introductions, notes, questions) mixed with excerpts reproduced from court opinions, statutes and other sources. Fix ONLY clear mechanical errors in the EDITOR\'S OWN TEXT within the TEXT TO CHECK:'
+       : 'You are a careful copy editor proofreading a law student\'s law review Note. Fix ONLY clear mechanical errors in the TEXT TO CHECK:',
     '- misspellings and typos; doubled words; a missing or wrong small word when the intended word is obvious;',
     '- wrong word forms (its/it\'s, affect/effect, their/there, principal/principle), subject-verb agreement, tense slips, pronoun agreement;',
     '- capitalization errors; punctuation errors (missing end punctuation, comma splices, misplaced apostrophes, unbalanced quotation marks or parentheses, hyphenation of compound modifiers).',
     '',
     'DO NOT CHANGE:',
-    '- Anything inside quotation marks or in a block quotation. Quoted material must match the source exactly. If a quotation seems to contain an error, add a flag suggesting the author check the source or add [sic].',
-    '- Citations, citation formatting, case names, statute and section numbers, or reporter abbreviations (a separate tool handles citations).',
+    cb ? '- Anything inside a reproduced excerpt (the text of an opinion, statute or other source, usually following a case heading or an opinion attribution such as "JUSTICE X delivered the opinion of the Court."), and anything inside quotation marks. Reproduced text must match the original exactly, even where it looks wrong or old-fashioned. If an excerpt seems to contain a typo, add a flag saying to check it against the original.'
+       : '- Anything inside quotation marks or in a block quotation. Quoted material must match the source exactly. If a quotation seems to contain an error, add a flag suggesting the author check the source or add [sic].',
+    '- Citations, citation formatting, case names, statute and section numbers, or reporter abbreviations (a separate tool handles citations).' + (cb ? ' Short-form citations (id., supra) are fine.' : ''),
     '- Word choice, style, tone, sentence structure, or meaning. No rewriting for clarity or concision.',
     '- Spacing between sentences (handled elsewhere). Legal terms of art and Latin phrases that are spelled correctly.',
     '- If you are not sure something is an error, flag it instead of editing it.',
@@ -2469,6 +2556,768 @@ $('needOut').addEventListener('keydown', function (ev) {
   if (ev.key !== 'Enter' && ev.key !== ' ') return;
   var q = ev.target.closest('[data-nq]'); if (!q) return;
   ev.preventDefault(); var f = needById(Number(q.dataset.nq)); if (f) selectPassage(f.quote).catch(function (e) { setStatus('need', e.message, true); });
+});
+
+/* ======================================================================
+   CASEBOOK
+   ====================================================================== */
+/* ---- Casebook core: excerpt comparison and house-style scan (no Word calls) ---- */
+var OMIT_RE = /\*(?:[ \t\u00A0]*\*){2,}|\[\s*(?:\.[ \u00A0]?){3,4}\s*\]|\[\s*\u2026\s*\]|(?:\.[ \u00A0]?){3,4}|\u2026/g;
+var EDITORIAL_RE = /\((?:[^()]{0,60}\b(?:omitted|added|supplied|in original|deleted)\b[^()]{0,30})\)|\[(?:[^\[\]]{0,60}\b(?:omitted|Eds?\.|Editors?|Editor's|sic)\b[^\[\]]{0,60})\]/gi;
+var WORD_RE = /[A-Za-z0-9\u00C0-\u024F]+(?:['\u2019][A-Za-z\u00C0-\u024F]+)*/g;
+
+function lw(w) { return w.toLowerCase().replace(/\u2019/g, "'"); }
+function isFnRef(word, text, s) {
+  // a footnote number glued to the word or punctuation before it: "statute.3"
+  return /^\d{1,3}$/.test(word) && s > 0 && /[A-Za-z.,;:)\u201D"'\u2019]/.test(text[s - 1]);
+}
+function stripBrackets(t) {
+  var t2 = '', map = [];
+  for (var i = 0; i < t.length; i++) { if (t[i] === '[' || t[i] === ']') continue; t2 += t[i]; map.push(i); }
+  return { t: t2, map: map };
+}
+
+/* Excerpt tokens from paragraphs first..last; omission markers become breaks. */
+function excerptTokens(paras, first, last) {
+  var toks = [], breaks = [];
+  for (var p = first; p <= last; p++) {
+    var t = paras[p] || '', m, ranges = [];
+    EDITORIAL_RE.lastIndex = 0;
+    while ((m = EDITORIAL_RE.exec(t))) ranges.push({ s: m.index, e: m.index + m[0].length, type: 'ed' });
+    OMIT_RE.lastIndex = 0;
+    while ((m = OMIT_RE.exec(t))) {
+      var s0 = m.index, e0 = m.index + m[0].replace(/\s+$/, '').length;
+      if (ranges.some(function (r) { return s0 < r.e && e0 > r.s; })) continue;
+      ranges.push({ s: s0, e: e0, type: 'omit', text: t.slice(s0, e0) });
+    }
+    ranges.sort(function (a, b) { return a.s - b.s; });
+    var depth = 0, br = new Array(t.length);
+    for (var i = 0; i < t.length; i++) {
+      if (t[i] === '[') { depth++; br[i] = true; continue; }
+      if (t[i] === ']') { br[i] = true; depth = Math.max(0, depth - 1); continue; }
+      br[i] = depth > 0;
+    }
+    var sb = stripBrackets(t), ri = 0;
+    WORD_RE.lastIndex = 0;
+    while ((m = WORD_RE.exec(sb.t))) {
+      var s = sb.map[m.index], e = sb.map[m.index + m[0].length - 1] + 1;
+      while (ri < ranges.length && ranges[ri].e <= s) {
+        if (ranges[ri].type === 'omit') breaks.push({ at: toks.length, p: p, s: ranges[ri].s, e: ranges[ri].e, text: ranges[ri].text });
+        ri++;
+      }
+      if (ri < ranges.length && s >= ranges[ri].s && s < ranges[ri].e) continue;
+      if (isFnRef(m[0], t, s)) continue;
+      var all = true;
+      for (var k = s; k < e; k++) if (!br[k]) { all = false; break; }
+      toks.push({ w: m[0], lw: lw(m[0]), p: p, s: s, e: e, br: all, para0: false });
+    }
+    while (ri < ranges.length) {
+      if (ranges[ri].type === 'omit') breaks.push({ at: toks.length, p: p, s: ranges[ri].s, e: ranges[ri].e, text: ranges[ri].text });
+      ri++;
+    }
+  }
+  return { toks: toks, breaks: breaks };
+}
+
+function cleanSource(raw) {
+  var t = String(raw || '');
+  if (t.normalize) t = t.normalize('NFKC');
+  return t.replace(/\r/g, '')
+    .replace(/\u00A9\s*\d{4}\s*Thomson Reuters[^\n]*/gi, ' ')
+    .replace(/No claim to original U\.?\s?S\.? Government Works\.?/gi, ' ')
+    .replace(/^\s*Page \d+ of \d+\s*$/gim, ' ')
+    .replace(/^[ \t]*\d{1,4}[ \t]*$/gm, ' ')
+    .replace(/\*{1,3}[ \u00A0]?\d{1,5}\b/g, ' ')
+    .replace(/\[\s*(?:FN|fn|n)?\s*\d{1,3}\s*\]/g, ' ');
+}
+
+/* Source tokens plus a 4-word index. */
+var SHINGLE = 4;
+function sourceModel(raw) {
+  var text = cleanSource(raw), sb = stripBrackets(text), toks = [], m;
+  WORD_RE.lastIndex = 0;
+  while ((m = WORD_RE.exec(sb.t))) {
+    var s = sb.map[m.index], e = sb.map[m.index + m[0].length - 1] + 1;
+    if (isFnRef(m[0], text, s)) continue;
+    toks.push({ w: m[0], lw: lw(m[0]), s: s, e: e });
+  }
+  var index = new Map();
+  for (var i = 0; i + SHINGLE <= toks.length; i++) {
+    var key = toks[i].lw + ' ' + toks[i + 1].lw + ' ' + toks[i + 2].lw + ' ' + toks[i + 3].lw;
+    var l = index.get(key);
+    if (!l) index.set(key, [i]); else if (l.length < 5) l.push(i);
+  }
+  return { text: text, toks: toks, index: index };
+}
+
+/* Longest chain of anchors increasing in both excerpt and source position. */
+function anchorChain(pairs) {
+  pairs.sort(function (a, b) { return a[0] - b[0] || b[1] - a[1]; });
+  var tails = [], tailIdx = [], prev = new Array(pairs.length);
+  for (var i = 0; i < pairs.length; i++) {
+    var v = pairs[i][1], lo = 0, hi = tails.length;
+    while (lo < hi) { var mid = (lo + hi) >> 1; if (tails[mid] < v) lo = mid + 1; else hi = mid; }
+    tails[lo] = v; tailIdx[lo] = i; prev[i] = lo > 0 ? tailIdx[lo - 1] : -1;
+  }
+  var out = [], k = tails.length ? tailIdx[tails.length - 1] : -1;
+  while (k >= 0) { out.push(pairs[k]); k = prev[k]; }
+  out.reverse();
+  // drop stray anchors at the ends that sit far from the rest
+  while (out.length > 1 && (out[1][1] - out[0][1]) - (out[1][0] - out[0][0]) > 400) out.shift();
+  while (out.length > 1) {
+    var a = out[out.length - 2], b = out[out.length - 1];
+    if ((b[1] - a[1]) - (b[0] - a[0]) > 400) out.pop(); else break;
+  }
+  return out;
+}
+
+/* Myers diff of arrays a (opinion) and b (excerpt). ops: ['=', x, y], ['-', x], ['+', y]. */
+function myers(a, b, maxD) {
+  var n = a.length, m = b.length, max = n + m, off = max + 1;
+  var v = new Int32Array(2 * max + 3), trace = [];
+  for (var d = 0; d <= Math.min(max, maxD); d++) {
+    trace.push(v.slice(off - d - 1, off + d + 2));
+    for (var k = -d; k <= d; k += 2) {
+      var x = (k === -d || (k !== d && v[off + k - 1] < v[off + k + 1])) ? v[off + k + 1] : v[off + k - 1] + 1;
+      var y = x - k;
+      while (x < n && y < m && a[x] === b[y]) { x++; y++; }
+      v[off + k] = x;
+      if (x >= n && y >= m) return backtrack(trace, d, n, m);
+    }
+  }
+  return null;
+}
+function backtrack(trace, D, n, m) {
+  var ops = [], x = n, y = m;
+  for (var d = D; d > 0; d--) {
+    var vv = trace[d], k = x - y;
+    var g = function (kk) { return vv[kk + d + 1]; };
+    var pk = (k === -d || (k !== d && g(k - 1) < g(k + 1))) ? k + 1 : k - 1;
+    var px = g(pk), py = px - pk;
+    while (x > px && y > py) { ops.push(['=', x - 1, y - 1]); x--; y--; }
+    if (x === px) ops.push(['+', -1, y - 1]); else ops.push(['-', x - 1, -1]);
+    x = px; y = py;
+  }
+  while (x > 0 && y > 0) { ops.push(['=', x - 1, y - 1]); x--; y--; }
+  return ops.reverse();
+}
+
+function occurrenceOf(text, find, start) {
+  var n = 0, i = -1;
+  while ((i = text.indexOf(find, i + 1)) >= 0 && i <= start) n++;
+  return Math.max(1, n);
+}
+function wordsHtml(toks, from, to, mark, tag) {
+  var out = [];
+  for (var i = Math.max(0, from); i <= Math.min(toks.length - 1, to); i++) {
+    var w = escH(toks[i].w);
+    out.push(mark[i] ? '<' + tag + '>' + w + '</' + tag + '>' : w);
+  }
+  return (from > 0 ? '\u2026' : '') + out.join(' ').replace(new RegExp('</' + tag + '> <' + tag + '>', 'g'), ' ') + (to < toks.length - 1 ? '\u2026' : '');
+}
+function wordsPlain(toks, from, to) {
+  var out = [];
+  for (var i = Math.max(0, from); i <= Math.min(toks.length - 1, to); i++) out.push(toks[i].w);
+  return out.join(' ');
+}
+function escH(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+/* Compare the excerpt (paragraphs first..last) against the opinion. Returns findings. */
+function compareExcerpt(paras, first, last, src, opts) {
+  opts = opts || {};
+  var ex = excerptTokens(paras, first, last), E = ex.toks, S = src.toks;
+  var found = [], segs = [], cuts = [0];
+  ex.breaks.forEach(function (b) { cuts.push(b.at); });
+  cuts.push(E.length);
+  for (var c = 0; c + 1 < cuts.length; c++) segs.push({ a: cuts[c], b: cuts[c + 1], brk: c > 0 ? ex.breaks[c - 1] : null });
+
+  function locate(fromTok, toTok) {   // a jump/fix location in the document for excerpt tokens fromTok..toTok
+    var A = E[fromTok], B = E[toTok];
+    if (!A) return null;
+    if (!B || B.p !== A.p) B = A;
+    var t = paras[A.p], st = A.s > 0 && t[A.s - 1] === '[' ? A.s - 1 : A.s, en = t[B.e] === ']' ? B.e + 1 : B.e;
+    var find = t.slice(st, en);
+    if (find.length > 200) { find = t.slice(st, Math.min(en, st + 200)); var sp = find.lastIndexOf(' '); if (sp > 20) find = find.slice(0, sp); }
+    return { target: 'P' + A.p, find: find, occurrence: occurrenceOf(t, find, st) };
+  }
+  function add(f) { found.push(f); }
+
+  var compared = 0, located = [];
+  segs.forEach(function (sg) {
+    var len = sg.b - sg.a;
+    if (len < 3) { located.push(null); return; }
+    compared += len;
+    var pairs = [];
+    for (var i = sg.a; i + SHINGLE <= sg.b; i++) {
+      var key = E[i].lw + ' ' + E[i + 1].lw + ' ' + E[i + 2].lw + ' ' + E[i + 3].lw;
+      var hits = src.index.get(key);
+      if (hits && hits.length <= 3) hits.forEach(function (p) { pairs.push([i, p]); });
+    }
+    var chain = pairs.length ? anchorChain(pairs) : [];
+    if (!chain.length) {
+      var loc = locate(sg.a, Math.min(sg.b - 1, sg.a + 9));
+      add(Object.assign({ kind: 'notfound', level: 'warn', title: 'Not found in the opinion',
+        excerpt: escH(wordsPlain(E, sg.a, Math.min(sg.b - 1, sg.a + 14))) + (len > 15 ? '\u2026' : ''),
+        detail: 'None of this passage matches the opinion you added. Check that it\u2019s the same case and version, or that this passage is an editor\u2019s note.' }, loc));
+      located.push(null); return;
+    }
+    var f0 = chain[0], l0 = chain[chain.length - 1];
+    var head = f0[0] - sg.a, tail = sg.b - (l0[0] + SHINGLE);
+    var ws = Math.max(0, f0[1] - head - Math.min(15, head));
+    var we = Math.min(S.length, l0[1] + SHINGLE + tail + Math.min(15, tail));
+    var A = [], B = [];
+    for (var x = ws; x < we; x++) A.push(S[x].lw);
+    for (var y = sg.a; y < sg.b; y++) B.push(E[y].lw);
+    var ops = myers(A, B, 3000);
+    if (!ops) {
+      add(Object.assign({ kind: 'notfound', level: 'warn', title: 'Too different from the opinion to compare',
+        excerpt: escH(wordsPlain(E, sg.a, Math.min(sg.b - 1, sg.a + 14))) + '\u2026',
+        detail: 'This passage differs from the opinion in too many places. Check that it\u2019s the same case and version.' }, locate(sg.a, sg.a + 9)));
+      located.push(null); return;
+    }
+    // to absolute indices
+    ops = ops.map(function (o) { return [o[0], o[1] >= 0 ? o[1] + ws : -1, o[2] >= 0 ? o[2] + sg.a : -1]; });
+    var eqs = ops.filter(function (o) { return o[0] === '='; });
+    located.push(eqs.length ? { s: eqs[0][1], e: eqs[eqs.length - 1][1], brk: sg.brk } : null);
+
+    // hunks
+    var hunks = [], cur = null, lastEq = null;
+    ops.forEach(function (o) {
+      if (o[0] === '=') { if (cur) { cur.right = o; hunks.push(cur); cur = null; } lastEq = o; return; }
+      if (!cur) cur = { del: [], ins: [], left: lastEq, right: null };
+      if (o[0] === '-') cur.del.push(o[1]); else cur.ins.push(o[2]);
+    });
+    if (cur) hunks.push(cur);
+
+    hunks.forEach(function (h) {
+      if (!h.left || !h.right) { h.del = []; }        // source outside the passage
+      if (!h.ins.length && !h.del.length) return;
+      var dj = h.del.map(function (i) { return S[i].lw; }).join(''), ij = h.ins.map(function (i) { return E[i].lw; }).join('');
+      if (dj === ij) return;                            // hyphenation or spacing only
+      var L = h.left ? h.left[2] : null, R = h.right ? h.right[2] : null;
+      var Ls = h.left ? h.left[1] : null, Rs = h.right ? h.right[1] : null;
+      var insBr = h.ins.length && h.ins.every(function (i) { return E[i].br; });
+      var kind, level = 'error', title;
+      if (!h.left || !h.right) {
+        if (!h.ins.length) return;
+        kind = 'extra'; level = 'info'; title = 'Text not in the opinion';
+        var extraNote = 'Not found in the opinion here. Usually a case heading or an editor\u2019s note; if it\u2019s meant to be the court\u2019s words, check it.';
+      } else if (insBr) {
+        kind = 'alteration'; level = 'info'; title = h.del.length ? 'Bracketed change' : 'Bracketed insertion';
+      } else if (!h.ins.length) {
+        kind = h.del.length >= 4 ? 'omission' : 'missing';
+        title = kind === 'omission' ? 'Text cut without an omission marker' : (h.del.length === 1 ? 'Word missing' : 'Words missing');
+      } else if (!h.del.length) {
+        kind = 'added'; title = h.ins.length === 1 ? 'Word not in the opinion' : 'Words not in the opinion';
+      } else {
+        kind = 'changed'; title = 'Wording differs from the opinion';
+      }
+      var mE = {}, mS = {};
+      h.ins.forEach(function (i) { mE[i] = true; }); h.del.forEach(function (i) { mS[i] = true; });
+      var eFrom = L != null ? L - 3 : h.ins[0] - 3, eTo = R != null ? R + 3 : h.ins[h.ins.length - 1] + 3;
+      var excerptHtml = wordsHtml(E, Math.max(sg.a, eFrom), Math.min(sg.b - 1, eTo), mE, 'ins');
+      var sourceHtml = '';
+      if (h.del.length || (Ls != null && Rs != null)) {
+        var sFrom = Ls != null ? Ls - 3 : h.del[0] - 3, sTo = Rs != null ? Rs + 3 : h.del[h.del.length - 1] + 3;
+        if (kind === 'omission' && h.del.length > 30) {
+          sourceHtml = wordsHtml(S, sFrom, Ls + 15, mS, 'del') + ' [' + (h.del.length - 12) + ' more words] ' + wordsHtml(S, Rs - 3, sTo, mS, 'del');
+        } else sourceHtml = wordsHtml(S, sFrom, sTo, mS, 'del');
+      }
+      var loc = L != null && R != null ? locate(L, R) : locate(h.ins[0], h.ins[h.ins.length - 1]);
+      var f = Object.assign({ kind: kind, level: level, title: title, excerpt: excerptHtml, source: sourceHtml,
+        delText: h.del.map(function (i) { return S[i].w; }).join(' '), insText: h.ins.map(function (i) { return E[i].w; }).join(' ') }, loc);
+      if (kind === 'extra') f.detail = extraNote;
+      if ((kind === 'changed' || kind === 'missing' || kind === 'added') && L != null && R != null &&
+          E[L].p === E[R].p && h.del.length <= 8 && h.ins.length <= 8 && f.find === paras[E[L].p].slice(E[L].s, E[R].e) &&
+          !/[\[\]]/.test(f.find)) {
+        var rep = src.text.slice(S[Ls].s, S[Rs].e).replace(/\s+/g, ' ');
+        if (rep.length <= f.find.length + 150 && rep.length < 250) f.replace = rep;
+      }
+      add(f);
+    });
+
+    if (opts.caps) {
+      ops.forEach(function (o, k) {
+        if (o[0] !== '=') return;
+        var e = E[o[2]], s = S[o[1]];
+        if (e.w === s.w || e.w.replace(/\u2019/g, "'") === s.w.replace(/\u2019/g, "'")) return;
+        if (o[2] === sg.a || paras[e.p].slice(0, e.s).replace(/[\s"\u201C(\[]/g, '') === '') return;   // start of a passage
+        if (/\[/.test(paras[e.p].slice(Math.max(0, e.s - 1), e.s + 1))) return;                     // "[t]he" is an alteration
+        var l = locate(o[2], o[2]);
+        add(Object.assign({ kind: 'caps', level: 'warn', title: 'Capitalization differs', excerpt: escH(e.w), source: escH(s.w),
+          delText: s.w, insText: e.w, replace: s.w }, l));
+      });
+    }
+  });
+
+  // omission markers between passages
+  for (var j = 1; j < located.length; j++) {
+    var a = located[j - 1], b = located[j];
+    if (!a || !b || !b.brk) continue;
+    var br = b.brk, t = paras[br.p], loc = { target: 'P' + br.p, find: br.text, occurrence: occurrenceOf(t, br.text, br.s) };
+    if (b.s <= a.e) {
+      add(Object.assign({ kind: 'order', level: 'warn', title: 'Passages out of order', excerpt: escH(br.text),
+        detail: 'The text after this omission marker comes earlier in the opinion than the text before it, or repeats it.' }, loc));
+    } else if (b.s === a.e + 1) {
+      add(Object.assign({ kind: 'marker', level: 'warn', title: 'Omission marker, but nothing is cut', excerpt: escH(br.text),
+        detail: 'The opinion runs straight on from the words before this marker to the words after it.' }, loc));
+    }
+  }
+  return { findings: found, words: E.length, compared: compared, passages: segs.length };
+}
+
+/* ---- House-style scan: finds the book's usual form and flags departures ---- */
+function styleScan(paras, notes) {
+  var groups = {
+    ellipsis: { label: 'Ellipses', counts: {}, hits: [] },
+    stars: { label: 'Asterisk omission markers', counts: {}, hits: [] },
+    sic: { label: '"sic"', counts: {}, hits: [] },
+    emphasis: { label: 'Emphasis parentheticals', counts: {}, hits: [] },
+    quotes: { label: 'Quotation-marks-omitted parentheticals', counts: {}, hits: [] },
+    fnomit: { label: 'Footnotes-omitted notes', counts: {}, hits: [] }
+  };
+  var items = [];
+  var texts = paras.map(function (t, i) { return { target: 'P' + i, t: t || '' }; })
+    .concat(notes.map(function (t, i) { return { target: 'F' + (i + 1), t: t || '' }; }));
+  function hit(g, key, x, m, text) {
+    var s = m.index, find = text;
+    groups[g].counts[key] = (groups[g].counts[key] || 0) + 1;
+    groups[g].hits.push({ key: key, target: x.target, find: find, occurrence: occurrenceOf(x.t, find, s), raw: text });
+  }
+  texts.forEach(function (x) {
+    var t = x.t, m, re;
+    re = /(?:\.[ \u00A0]?){3,4}|\u2026/g;
+    while ((m = re.exec(t))) {
+      var mt = m[0].replace(/\s+$/, '');
+      var key = /\u2026/.test(mt) ? '\u2026' : (/\.\s\./.test(mt) ? '. . .' : '...');
+      hit('ellipsis', key, x, m, mt);
+    }
+    re = /\*(?:[ \t\u00A0]*\*){2,}/g;
+    while ((m = re.exec(t))) { var n = (m[0].match(/\*/g) || []).length; hit('stars', (/\*\s\*/.test(m[0]) ? Array(n + 1).join('* ').trim() : Array(n + 1).join('*')), x, m, m[0]); }
+    re = /[\[(]\s*sic\.?\s*[\])]/gi;
+    while ((m = re.exec(t))) hit('sic', m[0].toLowerCase().replace(/\s+/g, ''), x, m, m[0]);
+    re = /\(emphasis (?:added|supplied)\)/gi;
+    while ((m = re.exec(t))) hit('emphasis', m[0].toLowerCase(), x, m, m[0]);
+    re = /\((?:internal )?quotation(?:s| marks?)? (?:omitted|deleted)\)/gi;
+    while ((m = re.exec(t))) hit('quotes', m[0].toLowerCase().replace(/^\(internal /, '('), x, m, m[0]);
+    re = /[\[(]\s*(?:some |all )?footnotes? omitted\.?\s*[\])]/gi;
+    while ((m = re.exec(t))) hit('fnomit', m[0].replace(/\b(some|all) /i, '').replace(/^.(\s*)f/, function (a) { return a; }), x, m, m[0]);
+
+    // placeholders
+    re = /\b(?:TK|TBD|XXX+|FIXME)\b|\?{2,}|\[(?:cite|citation|cite needed|add cite|pin|page|pincite)\]|\bpp?\.\s?_{2,}|_{3,}|\bat\s_{2,}/g;
+    while ((m = re.exec(t))) items.push({ src: 'scan', kind: 'cross-reference', target: x.target, find: m[0], occurrence: occurrenceOf(t, m[0], m.index),
+      title: 'Unfinished reference or placeholder', detail: '\u201C' + m[0] + '\u201D looks like a placeholder that still needs filling in.' });
+    // "vs." in case names
+    re = /\b[A-Z][\w.'&]*(?: [A-Z][\w.'&]*)* vs\. [A-Z]/g;
+    while ((m = re.exec(t))) {
+      var vf = m[0].slice(0, m[0].length - 1);
+      items.push({ src: 'scan', kind: 'citation', target: x.target, find: vf, occurrence: occurrenceOf(t, vf, m.index), replace: vf.replace(' vs. ', ' v. '),
+        title: '\u201Cvs.\u201D in a case name', detail: 'Case names use \u201Cv.\u201D' });
+    }
+    // unbalanced brackets and parentheses
+    var ob = (t.match(/\[/g) || []).length, cb = (t.match(/\]/g) || []).length, op = (t.match(/\(/g) || []).length, cp = (t.match(/\)/g) || []).length;
+    if (ob !== cb || op !== cp) {
+      var w = t.replace(/\s+/g, ' ').trim().split(' ').slice(0, 8).join(' ');
+      var start = t.indexOf(w.split(' ')[0]);
+      items.push({ src: 'scan', kind: 'alteration', target: x.target, find: t.slice(start, start + w.length), occurrence: 1,
+        title: ob !== cb ? 'Unbalanced square brackets' : 'Unbalanced parentheses',
+        detail: 'This ' + (x.target[0] === 'F' ? 'footnote' : 'paragraph') + ' has ' + (ob !== cb ? ob + ' \u201C[\u201D and ' + cb + ' \u201C]\u201D' : op + ' \u201C(\u201D and ' + cp + ' \u201C)\u201D') + '.' });
+    }
+  });
+
+  // numbered notes that skip or repeat
+  var lastNum = null;
+  paras.forEach(function (t, i) {
+    var m = /^\s*(\d{1,2})\.\s+\S/.exec(t || '');
+    if (!m) return;
+    var n = Number(m[1]);
+    if (n !== 1 && lastNum !== null && n !== lastNum + 1) {
+      var f = (t || '').trim().slice(0, 20);
+      items.push({ src: 'scan', kind: 'notes', target: 'P' + i, find: f, occurrence: 1, title: 'Note numbering skips or repeats',
+        detail: 'Numbered paragraph ' + n + ' follows ' + lastNum + '. (If this is a list inside an excerpt, ignore it.)' });
+    }
+    lastNum = n;
+  });
+
+  // departures from the usual form
+  var summary = [];
+  Object.keys(groups).forEach(function (g) {
+    var G = groups[g], keys = Object.keys(G.counts);
+    if (!keys.length) return;
+    keys.sort(function (a, b) { return G.counts[b] - G.counts[a]; });
+    var house = keys[0];
+    summary.push(G.label + ': ' + keys.map(function (k) { return '"' + k + '" ' + G.counts[k] + 'x'; }).join(', '));
+    if (keys.length < 2 || G.counts[house] < 2) return;
+    G.hits.forEach(function (h) {
+      if (h.key === house) return;
+      var rep = null;
+      if (g === 'ellipsis') {
+        var dots = /\u2026/.test(h.raw) ? (h.raw.length > 1 ? 4 : 3) : (h.raw.match(/\./g) || []).length;
+        rep = house === '\u2026' ? (dots === 4 ? '.\u2026' : '\u2026') : house === '...' ? Array(dots + 1).join('.') : Array(dots + 1).join('. ').trim();
+      } else if (g === 'stars') rep = house;
+      else if (g === 'sic') rep = house.replace('sic', 'sic');
+      else if (g === 'emphasis' || g === 'quotes') rep = h.raw[0] === '(' ? house.replace(/^\(/, h.raw.slice(0, 1)) : house;
+      if (g === 'quotes' && /internal/i.test(h.raw)) rep = null;   // "internal" carries meaning
+      if (g === 'fnomit') rep = null;
+      items.push({ src: 'scan', kind: 'consistency', target: h.target, find: h.find, occurrence: h.occurrence, replace: rep,
+        title: G.label + ': not the usual form', detail: 'This uses \u201C' + h.raw + '\u201D; elsewhere the text uses \u201C' + house + '\u201D (' + G.counts[house] + ' times).' });
+    });
+  });
+  return { items: items, summary: summary };
+}
+
+
+/* ---- Casebook tab: wiring ---- */
+var cbScope = 'document', cbCurrent = [], cbStopping = false, excCurrent = [], excSource = null;
+wireSwitch('cbScopeSwitch', function (v) { cbScope = v; })('document');
+$('cbStyle').value = store('cbStyle') || '';
+$('cbStyle').addEventListener('change', function () { store('cbStyle', $('cbStyle').value); });
+['excTrack', 'cbTrack'].forEach(function (id) {
+  $(id).checked = store(id) !== '0';
+  $(id).addEventListener('change', function () { store(id, $(id).checked ? '1' : '0'); });
+});
+$('excCaps').checked = store('excCaps') === '1';
+$('excCaps').addEventListener('change', function () { store('excCaps', $('excCaps').checked ? '1' : '0'); });
+
+var PDFJS = ['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/'];
+var MAMMOTH = ['https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js'];
+function loadScript(url) {
+  return new Promise(function (res, rej) {
+    var s = document.createElement('script'); s.src = url;
+    s.onload = res; s.onerror = function () { s.remove(); rej(new Error('Couldn\u2019t load the file reader. Check your internet connection.')); };
+    document.head.appendChild(s);
+  });
+}
+async function loadFirst(urls) {
+  var err;
+  for (var i = 0; i < urls.length; i++) { try { await loadScript(urls[i]); return i; } catch (e) { err = e; } }
+  throw err;
+}
+async function pdfText(buf) {
+  var base = PDFJS[0];
+  if (!window.pdfjsLib) base = PDFJS[await loadFirst(PDFJS.map(function (b) { return b + 'pdf.min.js'; }))];
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js';
+  var doc = await window.pdfjsLib.getDocument({ data: buf }).promise, out = [];
+  for (var i = 1; i <= doc.numPages; i++) {
+    var page = await doc.getPage(i), tc = await page.getTextContent();
+    out.push(tc.items.map(function (it) { return it.str + (it.hasEOL ? '\n' : ''); }).join(' '));
+  }
+  return out.join('\n');
+}
+async function fileText(file) {
+  var name = file.name.toLowerCase();
+  if (/\.pdf$/.test(name)) return pdfText(await file.arrayBuffer());
+  if (/\.docx$/.test(name)) {
+    if (!window.mammoth) await loadFirst(MAMMOTH);
+    return (await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value;
+  }
+  var t = await file.text();
+  if (/\.html?$/.test(name)) { var d = new DOMParser().parseFromString(t, 'text/html'); t = d.body ? d.body.innerText || d.body.textContent : t; }
+  if (/\.rtf$/.test(name)) t = t.replace(/\\par[d]?/g, '\n').replace(/\{\*?\\[^{}]+\}|[{}]|\\[A-Za-z]+-?\d* ?/g, '');
+  return t;
+}
+function setSource(text, label) {
+  var model = sourceModel(text);
+  if (model.toks.length < 30) throw new Error('Couldn\u2019t read any text from ' + label + '. If it\u2019s a scanned PDF, download the opinion from Westlaw or Lexis as a PDF or Word file instead.');
+  excSource = model;
+  $('excSourceInfo').textContent = 'Opinion: ' + label + ' (' + model.toks.length.toLocaleString() + ' words)';
+  $('excClear').hidden = false;
+}
+$('excFile').addEventListener('change', async function () {
+  var f = $('excFile').files[0]; if (!f) return;
+  setStatus('exc', 'Reading ' + f.name + '\u2026');
+  try { setSource(await fileText(f), f.name); setStatus('exc', ''); }
+  catch (e) { setStatus('exc', e.message, true); }
+  $('excFile').value = '';
+});
+$('excClear').addEventListener('click', function () {
+  excSource = null; $('excPaste').value = ''; $('excSourceInfo').textContent = 'No opinion added yet.'; $('excClear').hidden = true;
+});
+
+/* Shared list of findings: render, jump, apply, comment */
+var CB_KIND_LABEL = { changed: 'Wording', missing: 'Missing', omission: 'Omission', added: 'Added', alteration: 'Alteration', caps: 'Capitals',
+  marker: 'Marker', order: 'Order', notfound: 'Not found', extra: 'Not in opinion' };
+function renderFindings(listId, items) {
+  $(listId).innerHTML = items.length ? items.map(function (f, i) {
+    var where = f.target && f.target[0] === 'F' ? '<span class="tag">Footnote ' + f.target.slice(1) + '</span> ' : '';
+    var body = '';
+    if (f.excerpt !== undefined) {
+      body += '<div class="cmp"><span>Book</span>' + f.excerpt + '</div>';
+      if (f.source) body += '<div class="cmp"><span>Opinion</span>' + f.source + '</div>';
+    } else if (f.replace) body += '<div class="after">' + diffHtml(f.find, f.replace) + '</div>';
+    else if (f.find) body += '<div class="after"><cite>' + esc(f.find) + '</cite></div>';
+    if (f.detail) body += '<div class="why">' + esc(f.detail) + '</div>';
+    if (f.replace && f.excerpt !== undefined) body += '<div class="why">Fix: ' + diffHtml(f.find, f.replace) + '</div>';
+    var checked = f.found && f.level !== 'info';
+    return '<div class="edit' + (f.found ? '' : ' missing') + (f.level === 'info' ? ' info' : '') + '">' +
+      '<input type="checkbox" aria-label="Select" data-id="' + i + '"' + (checked ? ' checked' : '') + (f.found ? '' : ' disabled') + '>' +
+      '<div class="jump"' + (f.found ? ' role="button" tabindex="0" title="Show in document" data-jump="' + i + '"' : '') + '>' +
+      where + '<span class="kind">' + esc(CB_KIND_LABEL[f.kind] || f.kind || '') + '</span><b class="ftitle">' + esc(f.title || '') + '</b>' + body +
+      (f.found ? '' : '<div class="why"><b style="color:var(--flag)">Couldn\u2019t find this text in the document.</b></div>') +
+      '</div></div>';
+  }).join('') : '<p class="none">Nothing to report.</p>';
+}
+function wireFindings(listId, getItems, panel) {
+  $(listId).addEventListener('click', function (ev) { var el = ev.target.closest('[data-jump]'); if (el) jumpFinding(el, getItems(), listId, panel); });
+  $(listId).addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    var el = ev.target.closest('[data-jump]'); if (el) { ev.preventDefault(); jumpFinding(el, getItems(), listId, panel); }
+  });
+}
+async function jumpFinding(el, items, listId, panel) {
+  var f = items[Number(el.dataset.jump)]; if (!f) return;
+  document.querySelectorAll('#' + listId + ' .jump.active').forEach(function (x) { x.classList.remove('active'); });
+  el.classList.add('active');
+  try {
+    await Word.run(async function (ctx) {
+      var r = (await findRanges(ctx, [f]))[0];
+      if (!r) throw new Error('Couldn\u2019t find that text. It may have changed; run the check again.');
+      r.select(); await ctx.sync();
+    });
+  } catch (e) { setStatus(panel, e.message, true); }
+}
+function chosen(listId, items) {
+  var out = [];
+  document.querySelectorAll('#' + listId + ' input:checked').forEach(function (c) { var f = items[Number(c.dataset.id)]; if (f) out.push(f); });
+  return out;
+}
+async function markFound(items) {
+  var withLoc = items.filter(function (f) { return f.target && f.find; });
+  if (!withLoc.length) return;
+  try {
+    await Word.run(async function (ctx) {
+      var ranges = await findRanges(ctx, withLoc);
+      ranges.forEach(function (r, i) { withLoc[i].found = !!r; });
+    });
+  } catch (e) {}
+}
+async function applyFindings(items, track, panel) {
+  var list = items.filter(function (f) { return f.replace != null; });
+  if (!list.length) { setStatus(panel, 'None of the selected items has an automatic fix. Use \u201CAdd as comments\u201D instead.', true); return 0; }
+  var result = await Word.run(async function (ctx) {
+    var ranges = await findRanges(ctx, list);
+    return withTracking(ctx, track, async function () {
+      var n = 0, skipped = 0;
+      ranges.forEach(function (r, i) { if (!r) { skipped++; return; } r.insertText(list[i].replace, 'Replace'); list[i].applied = true; n++; });
+      await ctx.sync();
+      return { n: n, skipped: skipped };
+    });
+  });
+  setStatus(panel, 'Applied ' + result.n + ' fix' + (result.n === 1 ? '' : 'es') + (track ? ' as tracked changes' : '') + '.' +
+    (result.skipped ? ' Skipped ' + result.skipped + ' whose text had changed.' : '') +
+    (items.length > list.length ? ' ' + (items.length - list.length) + ' selected item' + (items.length - list.length === 1 ? ' has' : 's have') + ' no automatic fix.' : ''));
+  return result.n;
+}
+function commentText(f) {
+  var plainHtml = function (h) { var d = document.createElement('div'); d.innerHTML = h || ''; return d.textContent; };
+  var t = f.title || '';
+  if (f.kind === 'changed' || f.kind === 'caps') t += ': the opinion reads \u201C' + f.delText + '\u201D, not \u201C' + f.insText + '\u201D.';
+  else if (f.kind === 'missing') t += ': the opinion has \u201C' + f.delText + '\u201D here.';
+  else if (f.kind === 'added') t += ': \u201C' + f.insText + '\u201D isn\u2019t in the opinion.';
+  else if (f.kind === 'omission') t += ': the opinion continues \u201C' + clip(f.delText, 160) + '\u201D here. Add an omission marker or restore the text.';
+  else if (f.kind === 'alteration') t += ': the opinion reads \u201C' + (f.delText || '') + '\u201D. Check the bracketed text.';
+  else if (f.detail) t += '. ' + f.detail;
+  else if (f.excerpt !== undefined) t += '. ' + plainHtml(f.source || '');
+  if (f.replace && f.excerpt === undefined) t += ' Suggested: \u201C' + f.replace + '\u201D.';
+  return t;
+}
+async function commentFindings(items, panel) {
+  if (!hasApi14) { setStatus(panel, 'This version of Word doesn\u2019t let add-ins add comments. Update Word, or apply fixes instead.', true); return; }
+  var list = items.filter(function (f) { return f.found; });
+  var n = await Word.run(async function (ctx) {
+    var ranges = await findRanges(ctx, list), k = 0;
+    ranges.forEach(function (r, i) { if (r) { r.insertComment(commentText(list[i])); k++; } });
+    await ctx.sync();
+    return k;
+  });
+  setStatus(panel, 'Added ' + n + ' comment' + (n === 1 ? '' : 's') + '. They\u2019ll show under your Word user name.');
+}
+
+/* Excerpt check */
+wireFindings('excList', function () { return excCurrent; }, 'exc');
+$('excAll').addEventListener('click', function () { document.querySelectorAll('#excList input:not(:disabled)').forEach(function (c) { c.checked = true; }); });
+$('excNone').addEventListener('click', function () { document.querySelectorAll('#excList input').forEach(function (c) { c.checked = false; }); });
+$('excBtn').addEventListener('click', async function () {
+  var pasted = $('excPaste').value.trim();
+  try { if (pasted) setSource(pasted, 'pasted text'); } catch (e) { setStatus('exc', e.message, true); return; }
+  if (!excSource) { setStatus('exc', 'Add the original opinion first: choose its file, or paste its text.', true); return; }
+  setAllBusy(true); $('excResults').hidden = true; setStatus('exc', 'Reading your selection\u2026');
+  try {
+    var snap = await snapshot('selection');
+    var words = 0; for (var p = snap.first; p <= snap.last; p++) words += (snap.paras[p] || '').split(/\s+/).length;
+    if (snap.first === snap.last && words < 8) throw new Error('Select the excerpt in the document first (the whole case, or the part you want to check), then click Compare.');
+    setStatus('exc', 'Comparing\u2026');
+    var r = compareExcerpt(snap.paras, snap.first, snap.last, excSource, { caps: $('excCaps').checked });
+    var order = { error: 0, warn: 1, info: 2 };
+    excCurrent = r.findings.sort(function (a, b) { return (order[a.level] - order[b.level]) || (Number(a.target.slice(1)) - Number(b.target.slice(1))); });
+    excCurrent.forEach(function (f) { f.found = false; });
+    await markFound(excCurrent);
+    renderFindings('excList', excCurrent);
+    var real = excCurrent.filter(function (f) { return f.level !== 'info'; }).length, info = excCurrent.length - real;
+    $('excCount').textContent = excCurrent.length ? '(' + excCurrent.length + ')' : '';
+    $('excResults').hidden = false;
+    $('excApply').hidden = !excCurrent.some(function (f) { return f.replace && f.found; });
+    setStatus('exc', 'Compared ' + r.compared.toLocaleString() + ' words in ' + r.passages + ' passage' + (r.passages === 1 ? '' : 's') + ': ' +
+      (real ? real + ' difference' + (real === 1 ? '' : 's') + ' to check' : 'no differences in wording') +
+      (info ? ', plus ' + info + ' bracketed change' + (info === 1 ? '' : 's') + ' or heading' + (info === 1 ? '' : 's') + ' for reference' : '') + '.');
+  } catch (e) { setStatus('exc', e.message, true); }
+  setAllBusy(false);
+});
+$('excApply').addEventListener('click', async function () {
+  var list = chosen('excList', excCurrent);
+  if (!list.length) { setStatus('exc', 'Select at least one item.', true); return; }
+  setAllBusy(true);
+  try { await applyFindings(list, $('excTrack').checked, 'exc'); renderAppliedState('excList', excCurrent); }
+  catch (e) { setStatus('exc', 'Couldn\u2019t apply the fixes: ' + e.message, true); }
+  setAllBusy(false);
+});
+$('excComment').addEventListener('click', async function () {
+  var list = chosen('excList', excCurrent);
+  if (!list.length) { setStatus('exc', 'Select at least one item.', true); return; }
+  setAllBusy(true);
+  try { await commentFindings(list, 'exc'); } catch (e) { setStatus('exc', 'Couldn\u2019t add comments: ' + e.message, true); }
+  setAllBusy(false);
+});
+function renderAppliedState(listId, items) {
+  document.querySelectorAll('#' + listId + ' input[data-id]').forEach(function (c) {
+    var f = items[Number(c.dataset.id)];
+    if (f && f.applied) { c.checked = false; c.disabled = true; c.closest('.edit').classList.add('missing'); }
+  });
+}
+
+/* Conventions check */
+var CB_TOOL = {
+  name: 'submit_casebook_issues',
+  description: 'Submit problems with casebook conventions.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      issues: { type: 'array', items: { type: 'object', properties: {
+        target: { type: 'string' }, find: { type: 'string' }, occurrence: { type: 'integer' },
+        kind: { type: 'string', enum: ['heading', 'attribution', 'omission', 'alteration', 'footnotes', 'parenthetical', 'citation', 'cross-reference', 'notes', 'consistency', 'other'] },
+        issue: { type: 'string' }, replace: { type: 'string' }
+      }, required: ['target', 'find', 'kind', 'issue'] } }
+    },
+    required: ['issues']
+  }
+};
+function buildCbPrompt(targets, style) {
+  return [
+    'You are an experienced editor of law school casebooks, reviewing part of a law professor\'s manuscript. Find problems with CASEBOOK CONVENTIONS in the TEXT TO CHECK. Other tools handle ordinary typos and compare excerpts word for word against the original opinions, so do NOT report spelling or grammar mistakes, and do NOT guess at what an opinion originally said.',
+    '',
+    'You see plain text only. Italics, bold, small caps and indentation are invisible to you, so never comment on typography.',
+    '',
+    'CHECK FOR',
+    '1. Principal case headings: each case excerpt should open the same way as the others (case name, court, citation and year in the same order and form). Flag a heading missing an element or departing from the pattern used elsewhere.',
+    '2. Opinion attributions: the line naming the opinion\'s author (e.g. "JUSTICE KAGAN delivered the opinion of the Court." or "KAGAN, J.") and the labels for concurrences and dissents should follow one form throughout.',
+    '3. Omissions inside excerpts: marked in the house style (see HOUSE STYLE). Flag malformed or inconsistent markers, and places where an excerpt plainly jumps (a sentence fragment joined to an unrelated sentence) with no marker.',
+    '4. Alterations: the editor\'s changes to excerpted or quoted text belong in square brackets, including changed capitalization ("[t]he") and inserted words. Flag the editor\'s own words appearing inside an excerpt without brackets, and "[sic]" used inconsistently.',
+    '5. Footnotes in excerpts: the court\'s footnotes keep their original numbers; the editor\'s own notes are labeled as the editor\'s, in one consistent way; omitted footnotes are noted the same way each time. Flag an unlabeled editor\'s note inside an excerpt and departures from the usual form.',
+    '6. Editorial parentheticals such as "(citations omitted)", "(internal quotation marks omitted)" and "(emphasis added)": worded the same way each time.',
+    '7. Citations in the editor\'s own text: Bluebook form, and the same authority cited the same way throughout. Short forms (id., supra, short case names) are normal in casebooks; never flag something just for being a short form. Flag a direct quotation in the editor\'s text with no pinpoint cite, and the same case given different years, reporters or spellings.',
+    '8. Cross-references and placeholders: "see p. __", "supra Chapter X", "[cite]", "TK", "XX", "infra note ?", and references to pages or sections that are obviously unfinished.',
+    '9. Notes and questions: numbered notes run in order without gaps or repeats; questions end with a question mark; lead-ins follow one form.',
+    '10. Consistency: the same case, party, statute or term spelled and capitalized the same way throughout (e.g. "Court" for the Supreme Court).',
+    '',
+    'HOUSE STYLE (the form this book uses; where it\'s silent, use the form the text uses most)',
+    style,
+    '',
+    'HOW TO REPORT',
+    '- Each line of the TEXT TO CHECK is one paragraph [P#] or one footnote [F#]. "target" is that label without brackets, e.g. "P12" or "F3".',
+    '- "find": the problem text plus just enough words to be unique, copied EXACTLY from that paragraph or footnote. At most 120 characters.',
+    '- "occurrence": which occurrence of "find" in that target (1 = first).',
+    '- "issue": one or two sentences: what is wrong and what the house form would be.',
+    '- "replace": ONLY when the fix is mechanical and certain (e.g. changing a marker to the house form). Otherwise leave it out.',
+    '- Report each problem once. Don\'t report things that are correct. If you\'re unsure, say so in "issue".',
+    '- You MUST submit by calling the submit_casebook_issues tool exactly once, with an empty list if there are no problems.',
+    '',
+    'TEXT TO CHECK',
+    '"""', targets, '"""'
+  ].join('\n');
+}
+wireFindings('cbList', function () { return cbCurrent; }, 'cb');
+$('cbAll').addEventListener('click', function () { document.querySelectorAll('#cbList input:not(:disabled)').forEach(function (c) { c.checked = true; }); });
+$('cbNone').addEventListener('click', function () { document.querySelectorAll('#cbList input').forEach(function (c) { c.checked = false; }); });
+$('cbStop').addEventListener('click', function () { cbStopping = true; $('cbStop').disabled = true; setStatus('cb', 'Stopping after this part\u2026'); });
+$('cbBtn').addEventListener('click', async function () {
+  if (!getKey()) { alertKey('Add your Anthropic API key first.'); return; }
+  cbStopping = false; setAllBusy(true); $('cbResults').hidden = true; cbCurrent = [];
+  $('cbStop').hidden = false; $('cbStop').disabled = false;
+  setStatus('cb', cbScope === 'selection' ? 'Reading your selection\u2026' : 'Reading the document\u2026');
+  var snap;
+  try { snap = await snapshot(cbScope); }
+  catch (e) { endCb(); setStatus('cb', cbScope === 'selection' ? 'Select text in the main body of your document, then try again.' : 'Couldn\u2019t read the document: ' + e.message, true); return; }
+
+  // House style from the whole document, so every part is held to the same standard.
+  var scan = styleScan(snap.paras, $('cbNotes').checked ? snap.notes : []);
+  var inScope = function (f) {
+    if (cbScope !== 'selection') return f.target[0] === 'P' || $('cbNotes').checked;
+    var n = Number(f.target.slice(1)); return f.target[0] === 'P' && n >= snap.first && n <= snap.last;
+  };
+  var acc = scan.items.filter(inScope);
+  var userStyle = $('cbStyle').value.trim();
+  var style = (userStyle ? 'From the author: ' + userStyle + '\n' : '') + (scan.summary.length ? 'Counted in this manuscript: ' + scan.summary.join('; ') + '.' : '(No markers counted yet.)');
+
+  var chunks = planChunks(snap, cbScope, $('cbNotes').checked), note = '', isErr = false;
+  for (var done = 0; done < chunks.length; done++) {
+    if (cbStopping) { note = 'Stopped after ' + done + ' of ' + chunks.length + ' parts. Findings so far are below.'; break; }
+    $('cbProgress').hidden = false; $('cbBar').style.width = Math.round(done / chunks.length * 100) + '%';
+    setStatus('cb', chunks.length > 1 ? 'Checking part ' + (done + 1) + ' of ' + chunks.length + '\u2026' : 'Checking\u2026');
+    var chunk = chunks[done];
+    try {
+      var res = await callClaude(buildCbPrompt(targetsFor(snap, chunk), style), CB_TOOL);
+      var allowed = {};
+      chunk.items.forEach(function (i) { allowed[chunk.kind === 'body' ? 'P' + i : 'F' + (i + 1)] = true; });
+      (res.issues || []).forEach(function (x) {
+        var target = String(x.target || '').replace(/[\[\]\s]/g, '').toUpperCase();
+        if (!allowed[target] || !x.find || !x.issue) return;
+        if (acc.some(function (a) { return a.target === target && (a.find.indexOf(x.find) >= 0 || x.find.indexOf(a.find) >= 0); })) return;
+        acc.push({ src: 'claude', kind: String(x.kind || 'other'), target: target, find: String(x.find), occurrence: Math.max(1, Number(x.occurrence) || 1),
+          title: ({ heading: 'Case heading', attribution: 'Opinion attribution', omission: 'Omission', alteration: 'Alteration', footnotes: 'Excerpt footnotes',
+            parenthetical: 'Editorial parenthetical', citation: 'Citation', 'cross-reference': 'Cross-reference', notes: 'Notes and questions',
+            consistency: 'Consistency', other: 'Convention' })[x.kind] || 'Convention',
+          detail: String(x.issue), replace: x.replace && x.replace !== x.find ? String(x.replace) : null });
+      });
+    } catch (e) {
+      if (e.code === 'max_tokens' && chunk.items.length > 1) {
+        var mid = Math.ceil(chunk.items.length / 2);
+        chunks.splice(done, 1, { kind: chunk.kind, items: chunk.items.slice(0, mid) }, { kind: chunk.kind, items: chunk.items.slice(mid) });
+        done--; continue;
+      }
+      note = (chunks.length > 1 ? 'Part ' + (done + 1) + ' failed: ' : '') + e.message + (done > 0 || acc.length ? ' Findings so far are below.' : '');
+      isErr = true; break;
+    }
+  }
+  acc.forEach(function (f) { f.found = false; f.level = 'warn'; });
+  await markFound(acc);
+  acc.sort(function (a, b) {
+    var ka = (a.target[0] === 'F' ? 1e6 : 0) + Number(a.target.slice(1)), kb = (b.target[0] === 'F' ? 1e6 : 0) + Number(b.target.slice(1));
+    return ka - kb;
+  });
+  cbCurrent = acc;
+  endCb();
+  renderFindings('cbList', cbCurrent);
+  $('cbCount').textContent = acc.length ? '(' + acc.length + ')' : '';
+  $('cbStyleSummary').textContent = scan.summary.length ? 'Usual forms found: ' + scan.summary.join('; ') + '.' : '';
+  $('cbResults').hidden = false;
+  $('cbApply').hidden = !acc.some(function (f) { return f.replace && f.found; });
+  setStatus('cb', note || (acc.length ? 'Review the findings. Apply the fixes you want, or add them as comments for the author.' : 'Done. No convention problems found.'), isErr);
+});
+function endCb() { setAllBusy(false); $('cbStop').hidden = true; $('cbProgress').hidden = true; }
+$('cbApply').addEventListener('click', async function () {
+  var list = chosen('cbList', cbCurrent);
+  if (!list.length) { setStatus('cb', 'Select at least one item.', true); return; }
+  setAllBusy(true);
+  try { await applyFindings(list, $('cbTrack').checked, 'cb'); renderAppliedState('cbList', cbCurrent); }
+  catch (e) { setStatus('cb', 'Couldn\u2019t apply the fixes: ' + e.message, true); }
+  setAllBusy(false);
+});
+$('cbComment').addEventListener('click', async function () {
+  var list = chosen('cbList', cbCurrent);
+  if (!list.length) { setStatus('cb', 'Select at least one item.', true); return; }
+  setAllBusy(true);
+  try { await commentFindings(list, 'cb'); } catch (e) { setStatus('cb', 'Couldn\u2019t add comments: ' + e.message, true); }
+  setAllBusy(false);
 });
 </script>
 </body>
